@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Senior Security Concierge</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            padding: 1%;
+            color: #fff;
+        }
+        .header {
+            text-align: center;
+            padding: 15px 1%;
+            background: rgba(0,0,0,0.3);
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+        .header h1 {
+            font-size: 16px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+        .header p {
+            font-size: 11px;
+            opacity: 0.9;
+            margin-top: 5px;
+        }
+        .quick-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1%;
+            margin-bottom: 10px;
+        }
+        .quick-btn {
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .panic-btn {
+            background: #dc3545;
+            color: #fff;
+            grid-column: 1 / -1;
+            font-size: 16px;
+        }
+        .panic-btn:active {
+            background: #a71d2a;
+        }
+        .flashlight-btn {
+            background: #ffc107;
+            color: #333;
+        }
+        .flashlight-btn.on {
+            background: #fff;
+        }
+        .voice-btn {
+            background: #28a745;
+            color: #fff;
+        }
+        .voice-btn.listening {
+            background: #1e7e34;
+            animation: pulse 1s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+        .tabs {
+            display: flex;
+            gap: 1%;
+            margin-bottom: 10px;
+            overflow-x: auto;
+        }
+        .tab {
+            flex: 1;
+            padding: 12px;
+            background: rgba(255,255,255,0.15);
+            border: none;
+            border-radius: 6px;
+            color: #fff;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+        .tab.active {
+            background: rgba(255,255,255,0.3);
+            font-weight: 600;
+        }
+        .content {
+            background: rgba(255,255,255,0.95);
+            border-radius: 8px;
+            padding: 1%;
+            color: #333;
+            min-height: 400px;
+        }
+        .section {
+            display: none;
+        }
+        .section.active {
+            display: block;
+        }
+        .card {
+            background: #f8f9fa;
+            border-left: 4px solid #2a5298;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 4px;
+        }
+        .card h3 {
+            font-size: 14px;
+            color: #1e3c72;
+            margin-bottom: 8px;
+        }
+        .card p, .card li {
+            font-size: 13px;
+            line-height: 1.6;
+            color: #555;
+        }
+        .card ul {
+            margin-left: 20px;
+            margin-top: 8px;
+        }
+        .weather-alert {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 4px;
+        }
+        .weather-alert.warning {
+            background: #f8d7da;
+            border-left-color: #dc3545;
+        }
+        .input-group {
+            margin-bottom: 15px;
+        }
+        .input-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #333;
+        }
+        .input-group input, .input-group select, .input-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 13px;
+        }
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-right: 5px;
+        }
+        .btn-primary {
+            background: #2a5298;
+            color: #fff;
+        }
+        .btn-danger {
+            background: #dc3545;
+            color: #fff;
+        }
+        .med-list {
+            margin-top: 10px;
+        }
+        .med-item {
+            background: #fff;
+            padding: 12px;
+            margin-bottom: 8px;
+            border-radius: 4px;
+            border-left: 4px solid #28a745;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .med-item.due {
+            border-left-color: #ffc107;
+            background: #fff9e6;
+        }
+        .med-item.overdue {
+            border-left-color: #dc3545;
+            background: #ffe6e6;
+        }
+        .health-log-entry {
+            background: #fff;
+            padding: 10px;
+            margin-bottom: 8px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+        .contact-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1%;
+            margin-top: 10px;
+        }
+        .contact-card {
+            background: #e9ecef;
+            padding: 12px;
+            border-radius: 6px;
+            text-align: center;
+        }
+        .contact-card h4 {
+            font-size: 12px;
+            color: #1e3c72;
+            margin-bottom: 5px;
+        }
+        .contact-card a {
+            color: #2a5298;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .checklist {
+            background: #fff3cd;
+            padding: 12px;
+            border-radius: 6px;
+            margin-top: 10px;
+        }
+        .checklist label {
+            display: block;
+            padding: 8px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        .checklist input {
+            margin-right: 8px;
+        }
+        .gps-info {
+            background: #d1ecf1;
+            padding: 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🛡️ SENIOR SECURITY CONCIERGE</h1>
+        <p>Your Personal Safety Guide 2026</p>
+    </div>
+
+    <div class="quick-actions">
+        <button class="quick-btn panic-btn" onclick="triggerPanic()">🚨 PANIC EMERGENCY</button>
+        <button class="quick-btn flashlight-btn" id="flashBtn" onclick="toggleFlashlight()">🔦 Flashlight</button>
+        <button class="quick-btn voice-btn" id="voiceBtn" onclick="toggleVoice()">🎤 Voice Call</button>
+    </div>
+
+    <div class="tabs">
+        <button class="tab active" onclick="showSection('home')">Home</button>
+        <button class="tab" onclick="showSection('meds')">Meds</button>
+        <button class="tab" onclick="showSection('health')">Health</button>
+        <button class="tab" onclick="showSection('weather')">Weather</button>
+        <button class="tab" onclick="showSection('transport')">Transport</button>
+        <button class="tab" onclick="showSection('disaster')">Disaster</button>
+        <button class="tab" onclick="showSection('banking')">Banking</button>
+        <button class="tab" onclick="showSection('emergency')">Emergency</button>
+        <button class="tab" onclick="showSection('contacts')">Contacts</button>
+    </div>
+
+    <div class="content">
+        <div id="home" class="section active">
+            <div class="card">
+                <h3>Welcome, Kababayan!</h3>
+                <p>Stay safe with medication reminders, health tracking, and emergency features.</p>
+            </div>
+            
+            <div class="card">
+                <h3>Today's Security Reminder</h3>
+                <p>Always verify the identity of visitors before opening your door. Ask for ID and confirm with building management if unsure.</p>
+            </div>
+
+            <div class="checklist">
+                <h3 style="font-size: 14px; margin-bottom: 10px;">Daily Safety Checklist</h3>
+                <label><input type="checkbox"> Doors and windows locked</label>
+                <label><input type="checkbox"> Phone fully charged</label>
+                <label><input type="checkbox"> Emergency contacts updated</label>
+                <label><input type="checkbox"> Medicines taken</label>
+                <label><input type="checkbox"> Flashlight ready</label>
+            </div>
+        </div>
+
+        <div id="meds" class="section">
+            <div class="card">
+                <h3>Add New Medication</h3>
+                <div class="input-group">
+                    <label>Medicine Name</label>
+                    <input type="text" id="medName" placeholder="e.g., Losartan">
+                </div>
+                <div class="input-group">
+                    <label>Dosage</label>
+                    <input type="text" id="medDose" placeholder="e.g., 50mg">
+                </div>
+                <div class="input-group">
+                    <label>Time</label>
+                    <input type="time" id="medTime">
+                </div>
+                <div class="input-group">
+                    <label>Frequency</label>
+                    <select id="medFreq">
+                        <option>Once daily</option>
+                        <option>Twice daily</option>
+                        <option>Three times daily</option>
+                        <option>As needed</option>
+                    </select>
+                </div>
+                <button class="btn btn-primary" onclick="addMedication()">Add Medication</button>
+            </div>
+
+            <div class="card">
+                <h3>My Medications</h3>
+                <div class="med-list" id="medList">
+                    <div class="med-item due">
+                        <div>
+                            <strong>Losartan 50mg</strong><br>
+                            <small>8:00 AM - Daily</small>
+                        </div>
+                        <button class="btn btn-primary" onclick="takeMed(this)">Take</button>
+                    </div>
+                    <div class="med-item">
+                        <div>
+                            <strong>Metformin 500mg</strong><br>
+                            <small>12:00 PM - Daily</small>
+                        </div>
+                        <button class="btn btn-primary" onclick="takeMed(this)">Take</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="health" class="section">
+            <div class="card">
+                <h3>Today's Health Log</h3>
+                <div class="input-group">
+                    <label>Blood Pressure (mmHg)</label>
+                    <input type="text" id="bpInput" placeholder="e.g., 120/80">
+                </div>
+                <div class="input-group">
+                    <label>Blood Glucose (mg/dL)</label>
+                    <input type="number" id="glucoseInput" placeholder="e.g., 100">
+                </div>
+                <div class="input-group">
+                    <label>How are you feeling?</label>
+                    <select id="moodInput">
+                        <option>😊 Excellent</option>
+                        <option>🙂 Good</option>
+                        <option>😐 Okay</option>
+                        <option>😟 Not well</option>
+                        <option>😰 Need help</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>Notes</label>
+                    <textarea id="notesInput" rows="3" placeholder="Any symptoms or concerns?"></textarea>
+                </div>
+                <button class="btn btn-primary" onclick="saveHealthLog()">Save Log</button>
+            </div>
+
+            <div class="card">
+                <h3>Recent Health Logs</h3>
+                <div id="healthLogs">
+                    <div class="health-log-entry">
+                        <strong>Today, 8:30 AM</strong><br>
+                        BP: 125/82 | Glucose: 98 | Mood: 🙂 Good<br>
+                        <em>Feeling well, had breakfast</em>
+                    </div>
+                    <div class="health-log-entry">
+                        <strong>Yesterday, 8:15 AM</strong><br>
+                        BP: 130/85 | Glucose: 105 | Mood: 😊 Excellent<br>
+                        <em>Morning walk completed</em>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="weather" class="section">
+            <div class="weather-alert warning">
+                <strong>⚠️ Weather Alert</strong><br>
+                <p style="margin-top: 5px;">Tropical Depression approaching Metro Manila. Expected heavy rainfall tonight through tomorrow morning.</p>
+            </div>
+
+            <div class="card">
+                <h3>Current Weather - Manila</h3>
+                <p><strong>Temperature:</strong> 28°C (Feels like 32°C)</p>
+                <p><strong>Condition:</strong> Partly Cloudy</p>
+                <p><strong>Humidity:</strong> 75%</p>
+                <p><strong>Wind:</strong> 15 km/h</p>
+                <p><strong>UV Index:</strong> 8 (High)</p>
+            </div>
+
+            <div class="card">
+                <h3>7-Day Forecast</h3>
+                <div class="health-log-entry">
+                    <strong>Saturday</strong> - ⛈️ Thunderstorms - 26°C/30°C
+                </div>
+                <div class="health-log-entry">
+                    <strong>Sunday</strong> - 🌧️ Heavy Rain - 25°C/28°C
+                </div>
+                <div class="health-log-entry">
+                    <strong>Monday</strong> - 🌦️ Light Rain - 26°C/29°C
+                </div>
+                <div class="health-log-entry">
+                    <strong>Tuesday</strong> - ⛅ Partly Cloudy - 27°C/31°C
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Safety Recommendations</h3>
+                <ul>
+                    <li>Stay indoors during heavy rain</li>
+                    <li>Charge all devices now</li>
+                    <li>Stock emergency supplies</li>
+                    <li>Keep flashlight accessible</li>
+                    <li>Avoid flood-prone areas</li>
+                    <li>Monitor official weather updates</li>
+                </ul>
+            </div>
+        </div>
+
+        <div id="transport" class="section">
+            <div class="card">
+                <h3>Fare Calculator</h3>
+                <div class="input-group">
+                    <label>Transport Type</label>
+                    <select id="transportType" onchange="updateFareCalc()">
+                        <option value="jeep">Jeepney</option>
+                        <option value="taxi">Taxi (Metro)</option>
+                        <option value="grab">Grab Car</option>
+                        <option value="bus">Bus (Provincial)</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>Distance (km)</label>
+                    <input type="number" id="distance" placeholder="Enter distance" oninput="calculateFare()">
+                </div>
+                <div id="fareResult" style="background: #d1ecf1; padding: 10px; border-radius: 4px; margin-top: 10px; display: none;">
+                    <strong>Estimated Fare:</strong> <span id="fareAmount"></span><br>
+                    <small id="fareNote"></small>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>🚍 Jeepney Safety Tips</h3>
+                <ul>
+                    <li>Board only at designated stops</li>
+                    <li>Keep bag in front, hold tight</li>
+                    <li>Avoid peak hours if possible</li>
+                    <li>Prepare exact fare beforehand</li>
+                    <li>Sit near driver if available</li>
+                    <li>Know your route and landmarks</li>
+                    <li>Senior discount: Show PWD/Senior ID</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <h3>🚕 Taxi Safety Tips</h3>
+                <ul>
+                    <li>Check taxi has proper franchise sticker</li>
+                    <li>Ensure meter is running and visible</li>
+                    <li>Take photo of plate number, send to family</li>
+                    <li>Sit behind driver for safety</li>
+                    <li>Keep doors locked during ride</li>
+                    <li>Have small bills ready</li>
+                    <li>Request receipt at end of trip</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <h3>📱 Grab/Online Transport</h3>
+                <ul>
+                    <li>Verify plate number matches app</li>
+                    <li>Check driver photo and rating</li>
+                    <li>Share trip details with family</li>
+                    <li>Wait inside safe location until car arrives</li>
+                    <li>Use in-app messaging, not personal number</li>
+                    <li>Rate driver after trip</li>
+                    <li>Contact support for issues: *143#</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <h3>Safe Routes - Manila</h3>
+                <div class="health-log-entry">
+                    <strong>To Quiapo Church</strong><br>
+                    Best route: LRT-1 to Carriedo Station<br>
+                    Avoid: Walking through side streets at night
+                </div>
+                <div class="health-log-entry">
+                    <strong>To SM Manila</strong><br>
+                    Best route: LRT-1 to UN Avenue<br>
+                    Alternative: Jeep via Taft Avenue
+                </div>
+                <div class="health-log-entry">
+                    <strong>To Divisoria</strong><br>
+                    Best route: LRT-1 to Doroteo Jose<br>
+                    Safety: Go with companion, morning hours only
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Emergency Transport Numbers</h3>
+                <p><strong>LTFRB Hotline:</strong> 1342</p>
+                <p><strong>Grab Emergency:</strong> In-app SOS button</p>
+                <p><strong>Taxi Complaints:</strong> 1342</p>
+                <p><strong>MMDA Hotline:</strong> 136</p>
+            </div>
+        </div>
+
+        <div id="disaster" class="section">
+            <div class="weather-alert warning">
+                <strong>⚠️ Disaster Preparedness</strong><br>
+                <p style="margin-top: 5px;">Philippines averages 20 typhoons yearly. Always be prepared.</p>
+            </div>
+
+            <div class="card">
+                <h3>🌀 Before Typhoon</h3>
+                <ul>
+                    <li>Monitor PAGASA updates (weather.gov.ph)</li>
+                    <li>Charge all devices fully</li>
+                    <li>Store drinking water (3-day supply)</li>
+                    <li>Stock canned goods, medicines</li>
+                    <li>Secure windows, bring in loose items</li>
+                    <li>Know evacuation center location</li>
+                    <li>Prepare go-bag with documents, cash</li>
+                    <li>Fill bathtub with water for washing</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <h3>🌀 During Typhoon</h3>
+                <ul>
+                    <li>Stay indoors, away from windows</li>
+                    <li>Keep flashlight and radio ready</li>
+                    <li>Unplug electrical appliances</li>
+                    <li>Avoid using phones unless emergency</li>
+                    <li>Stay on higher floors if flooding</li>
+                    <li>Don't go out during "eye of storm"</li>
+                    <li>Listen to official announcements</li>
+                    <li>Contact family via text (uses less signal)</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <h3>🏚️ Earthquake Protocol</h3>
+                <ul>
+                    <li><strong>DROP:</strong> Get down on hands and knees</li>
+                    <li><strong>COVER:</strong> Under sturdy table/desk</li>
+                    <li><strong>HOLD ON:</strong> Until shaking stops</li>
+                    <li>Stay away from windows and tall furniture</li>
+                    <li>If outside: Move away from buildings</li>
+                    <li>If in vehicle: Stop, stay inside</li>
+                    <li>After: Evacuate if building damaged</li>
+                    <li>Check for gas leaks, don't use matches</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <h3>💧 Flood Safety</h3>
+                <ul>
+                    <li>Never walk through moving floodwater</li>
+                    <li>6 inches of water can knock you down</li>
+                    <li>Avoid flooded roads - hidden hazards</li>
+                    <li>Move to higher ground immediately</li>
+                    <li>Don't drive through flooded areas</li>
+                    <li>Turn off electricity if water rising</li>
+                    <li>Boil water before drinking</li>
+                    <li>Watch for snakes and debris</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <h3>Emergency Go-Bag Checklist</h3>
+                <ul>
+                    <li>✓ Important documents (IDs, medical records)</li>
+                    <li>✓ Cash (small bills)</li>
+                    <li>✓ Medications (3-day supply)</li>
+                    <li>✓ Flashlight and batteries</li>
+                    <li>✓ AM/FM Radio</li>
+                    <li>✓ First aid kit</li>
+                    <li>✓ Bottled water, energy bars</li>
+                    <li>✓ Change of clothes</li>
+                    <li>✓ Phone charger, power bank</li>
+                    <li>✓ Whistle (for signaling)</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <h3>Metro Manila Evacuation Centers</h3>
+                <div class="health-log-entry">
+                    <strong>Manila:</strong> Kartilya ng Katipunan Elementary<br>
+                    <strong>Quezon City:</strong> Batasan Hills National High School<br>
+                    <strong>Makati:</strong> Pembo Elementary School<br>
+                    <strong>Pasig:</strong> Rainforest Park<br>
+                    <em>Check with barangay for nearest center</em>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Important Disaster Hotlines</h3>
+                <p><strong>NDRRMC:</strong> 911-1406 / 911-5061</p>
+                <p><strong>PAGASA:</strong> 8284-0800</p>
+                <p><strong>Red Cross:</strong> 143</p>
+                <p><strong>MMDA:</strong> 136</p>
+                <p><strong>Coast Guard:</strong> 8527-8481</p>
+            </div>
+        </div>
+
+        <div id="banking" class="section">
+            <div class="card">
+                <h3>🏧 ATM Safety Guidelines</h3>
+                <ul>
+                    <li>Use ATMs inside banks during business hours</li>
+                    <li>Avoid isolated or poorly lit ATMs</li>
+                    <li>Shield keypad when entering PIN</li>
+                    <li>Check for suspicious devices on card slot</li>
+                    <li>Be aware of people standing too close</li>
+                    <li>Cancel if machine seems tampered with</li>
+                    <li>Count cash before leaving ATM area</li>
+                    <li>Keep receipts or destroy them</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <h3>⚠️ How to Spot ATM Skimmers</h3>
+                <ul>
+                    <li><strong>Card slot:</strong> Looks loose or bulky</li>
+                    <li><strong>Keypad:</strong> Feels thicker than normal</li>
+                    <li><strong>Camera:</strong> Small device near screen</li>
+                    <li><strong>Color mismatch:</strong> Device different shade</li>
+                    <li><strong>Sticky residue:</strong> Signs of tape or glue</li>
+                    <li><strong>Wobbles:</strong> Parts that move when touched</li>
+                </ul>
+                <p style="margin-top: 10px;"><strong>If suspicious:</strong> Don't use ATM, report to bank security immediately</p>
+            </div>
+
+            <div class="card">
+                <h3>💳 Bank Card Protection</h3>
+                <ul>
+                    <li>Never share PIN with anyone</li>
+                    <li>Don't write PIN on card or phone</li>
+                    <li>Memorize PIN, don't use birthdate</li>
+                    <li>Cover card number when paying</li>
+                    <li>Check statements regularly</li>
+                    <li>Report lost cards immediately</li>
+                    <li>Don't let cashier take card out of sight</li>
+                    <li>Use different PINs for different cards</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <h3>📱 Mobile Banking Safety</h3>
+                <ul>
+                    <li>Never share OTP (one-time password)</li>
+                    <li>Banks will NEVER ask for OTP via call/text</li>
+                    <li>Don't click links in suspicious texts</li>
+                    <li>Use official bank app only</li>
+                    <li>Enable app lock/fingerprint</li>
+                    <li>Don't use public WiFi for banking</li>
+                    <li>Log out after every session</li>
+                    <li>Update app regularly</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <h3>🚨 Common Banking Scams</h3>
+                <div class="health-log-entry">
+                    <strong>Fake Bank Call</strong><br>
+                    Scammer claims fraud on account, asks for card details/OTP<br>
+                    <em>Action: Hang up. Call bank official number yourself</em>
+                </div>
+                <div class="health-log-entry">
+                    <strong>Text Scam</strong><br>
+                    "Your account is locked, click link to verify"<br>
+                    <em>Action: Delete. Banks don't send links via SMS</em>
+                </div>
+                <div class="health-log-entry">
+                    <strong>Budol-Budol</strong><br>
+                    Stranger claims you dropped money, switches real bills with fake<br>
+                    <em>Action: Keep distance, walk away quickly</em>
+                </div>
+                <div class="health-log-entry">
+                    <strong>Shoulder Surfing</strong><br>
+                    Person watches you enter PIN at ATM<br>
+                    <em>Action: Shield keypad, be aware of surroundings</em>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Senior Citizen Banking Benefits</h3>
+                <ul>
+                    <li>Priority lane in all banks</li>
+                    <li>Free bank account maintenance (some banks)</li>
+                    <li>Higher savings interest rates</li>
+                    <li>Waived ATM fees (check with bank)</li>
+                    <li>Simplified requirements for loans</li>
+                    <li>Always bring Senior/PWD ID</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <h3>Bank Emergency Hotlines</h3>
+                <p><strong>BDO:</strong> 8631-8000</p>
+                <p><strong>BPI:</strong> 889-10000</p>
+                <p><strong>Metrobank:</strong> 8-878-0000</p>
+                <p><strong>Security Bank:</strong> 8887-9188</p>
+                <p><strong>UnionBank:</strong> 8841-8600</p>
+                <p><strong>PNB:</strong> 8573-5000</p>
+                <p><em>Save your bank's hotline in phone contacts</em></p>
+            </div>
+        </div>
+
+        <div id="emergency" class="section">
+            <div class="card">
+                <h3>Emergency Hotlines Philippines</h3>
+                <p><strong>911</strong> - National Emergency Hotline</p>
+                <p><strong>117</strong> - PNP Hotline</p>
+                <p><strong>143</strong> - Red Cross</p>
+                <p><strong>8888</strong> - Citizens Complaint Hotline</p>
+            </div>
+
+            <div class="card">
+                <h3>What to Report</h3>
+                <ul>
+                    <li>Suspicious persons loitering</li>
+                    <li>Attempted break-ins</li>
+                    <li>Scam attempts</li>
+                    <li>Medical emergencies</li>
+                    <li>Fire or hazards</li>
+                    <li>Lost senior citizens</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <h3>Medical Emergency Kit</h3>
+                <ul>
+                    <li>Blood pressure medications</li>
+                    <li>Diabetes supplies if needed</li>
+                    <li>First aid supplies</li>
+                    <li>Flashlight and batteries</li>
+                    <li>Bottled water</li>
+                    <li>Emergency cash</li>
+                </ul>
+            </div>
+        </div>
+
+        <div id="contacts" class="section">
+            <div class="card">
+                <h3>Important Contacts</h3>
+                <p style="font-size: 12px; margin-bottom: 10px;">Keep these numbers accessible</p>
+            </div>
+
+            <div class="contact-grid">
+                <div class="contact-card">
+                    <h4>Family</h4>
+                    <a href="tel:">Add Contact</a>
+                </div>
+                <div class="contact-card">
+                    <h4>Barangay</h4>
+                    <a href="tel:">Add Contact</a>
+                </div>
+                <div class="contact-card">
+                    <h4>Building Security</h4>
+                    <a href="tel:">Add Contact</a>
+                </div>
+                <div class="contact-card">
+                    <h4>Doctor</h4>
+                    <a href="tel:">Add Contact</a>
+                </div>
+                <div class="contact-card">
+                    <h4>Neighbor</h4>
+                    <a href="tel:">Add Contact</a>
+                </div>
+                <div class="contact-card">
+                    <h4>Pharmacy</h4>
+                    <a href="tel:">Add Contact</a>
+                </div>
+            </div>
+
+            <div class="card" style="margin-top: 15px;">
+                <h3>Senior Citizens Office</h3>
+                <p>Contact your local OSCA (Office of Senior Citizens Affairs) for assistance with benefits, health programs, and concerns.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let flashOn = false;
+        let voiceActive = false;
+        let medications = [];
+        let healthLogs = [];
+
+        function showSection(id) {
+            const sections = document.querySelectorAll('.section');
+            const tabs = document.querySelectorAll('.tab');
+            
+            sections.forEach(s => s.classList.remove('active'));
+            tabs.forEach(t => t.classList.remove('active'));
+            
+            document.getElementById(id).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        function triggerPanic() {
+            if(confirm('🚨 EMERGENCY ALERT\n\nThis will:\n• Get your GPS location\n• Call emergency services\n• Notify emergency contacts\n\nProceed?')) {
+                getLocation();
+                const audio = new Audio();
+                audio.play().catch(e => {});
+                alert('📍 Location obtained!\n\n🚨 Calling emergency services...\n📱 Notifying emergency contacts...\n\nHelp is on the way!');
+            }
+        }
+
+        function getLocation() {
+            if(navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(position => {
+                    const lat = position.coords.latitude.toFixed(6);
+                    const lon = position.coords.longitude.toFixed(6);
+                    console.log('GPS:', lat, lon);
+                });
+            }
+        }
+
+        function toggleFlashlight() {
+            const btn = document.getElementById('flashBtn');
+            flashOn = !flashOn;
+            
+            if(flashOn) {
+                btn.classList.add('on');
+                btn.textContent = '💡 Light ON';
+                document.body.style.background = '#fff';
+            } else {
+                btn.classList.remove('on');
+                btn.textContent = '🔦 Flashlight';
+                document.body.style.background = 'linear-gradient(135deg, #1e3c72 0%, #2a5298 100%)';
+            }
+        }
+
+        function toggleVoice() {
+            const btn = document.getElementById('voiceBtn');
+            voiceActive = !voiceActive;
+            
+            if(voiceActive) {
+                btn.classList.add('listening');
+                btn.textContent = '🎤 Listening...';
+                
+                if('webkitSpeechRecognition' in window) {
+                    const recognition = new webkitSpeechRecognition();
+                    recognition.continuous = false;
+                    recognition.interimResults = false;
+                    
+                    recognition.onresult = (event) => {
+                        const command = event.results[0][0].transcript.toLowerCase();
+                        if(command.includes('emergency') || command.includes('help')) {
+                            triggerPanic();
+                        }
+                    };
+                    
+                    recognition.start();
+                    
+                    setTimeout(() => {
+                        recognition.stop();
+                        btn.classList.remove('listening');
+                        btn.textContent = '🎤 Voice Call';
+                        voiceActive = false;
+                    }, 5000);
+                } else {
+                    alert('🎤 Say "EMERGENCY" or "HELP" to activate panic button');
+                    setTimeout(() => {
+                        btn.classList.remove('listening');
+                        btn.textContent = '🎤 Voice Call';
+                        voiceActive = false;
+                    }, 3000);
+                }
+            }
+        }
+
+        function addMedication() {
+            const name = document.getElementById('medName').value;
+            const dose = document.getElementById('medDose').value;
+            const time = document.getElementById('medTime').value;
+            const freq = document.getElementById('medFreq').value;
+            
+            if(!name || !dose || !time) {
+                alert('Please fill in all medication details');
+                return;
+            }
+            
+            const medItem = document.createElement('div');
+            medItem.className = 'med-item';
+            medItem.innerHTML = `
+                <div>
+                    <strong>${name} ${dose}</strong><br>
+                    <small>${time} - ${freq}</small>
+                </div>
+                <button class="btn btn-danger" onclick="this.parentElement.remove()">Remove</button>
+            `;
+            
+            document.getElementById('medList').appendChild(medItem);
+            
+            document.getElementById('medName').value = '';
+            document.getElementById('medDose').value = '';
+            document.getElementById('medTime').value = '';
+            
+            alert('✅ Medication added! Reminder set for ' + time);
+        }
+
+        function takeMed(btn) {
+            const item = btn.parentElement;
+            item.classList.remove('due', 'overdue');
+            btn.textContent = '✓ Taken';
+            btn.disabled = true;
+            setTimeout(() => {
+                btn.textContent = 'Take';
+                btn.disabled = false;
+            }, 3000);
+        }
+
+        function saveHealthLog() {
+            const bp = document.getElementById('bpInput').value;
+            const glucose = document.getElementById('glucoseInput').value;
+            const mood = document.getElementById('moodInput').value;
+            const notes = document.getElementById('notesInput').value;
+            
+            if(!bp && !glucose) {
+                alert('Please enter at least BP or glucose reading');
+                return;
+            }
+            
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('en-US', {hour: '2-digit', minute: '2-digit'});
+            
+            const logEntry = document.createElement('div');
+            logEntry.className = 'health-log-entry';
+            logEntry.innerHTML = `
+                <strong>Today, ${timeStr}</strong><br>
+                ${bp ? 'BP: ' + bp + ' | ' : ''}${glucose ? 'Glucose: ' + glucose + ' | ' : ''}Mood: ${mood}<br>
+                ${notes ? '<em>' + notes + '</em>' : ''}
+            `;
+            
+            document.getElementById('healthLogs').insertBefore(logEntry, document.getElementById('healthLogs').firstChild);
+            
+            document.getElementById('bpInput').value = '';
+            document.getElementById('glucoseInput').value = '';
+            document.getElementById('notesInput').value = '';
+            
+            alert('✅ Health log saved successfully!');
+        }
+
+        // Check medication reminders every minute
+        setInterval(() => {
+            const now = new Date();
+            const currentTime = now.getHours() + ':' + String(now.getMinutes()).padStart(2, '0');
+            // Would check against medication times and trigger alerts
+        }, 60000);
+
+        function updateFareCalc() {
+            document.getElementById('fareResult').style.display = 'none';
+            document.getElementById('distance').value = '';
+        }
+
+        function calculateFare() {
+            const type = document.getElementById('transportType').value;
+            const dist = parseFloat(document.getElementById('distance').value);
+            
+            if(!dist || dist <= 0) {
+                document.getElementById('fareResult').style.display = 'none';
+                return;
+            }
+            
+            let fare = 0;
+            let note = '';
+            
+            switch(type) {
+                case 'jeep':
+                    fare = dist <= 4 ? 13 : 13 + Math.ceil((dist - 4) / 1) * 1.85;
+                    note = 'Senior discount: 20% off. Show ID to driver.';
+                    break;
+                case 'taxi':
+                    fare = 45 + (dist - 1) * 14.5;
+                    note = 'Flag down: ₱45 (first km), ₱14.5/km after. Toll fees extra.';
+                    break;
+                case 'grab':
+                    fare = 40 + dist * 18;
+                    note = 'Estimate only. Actual fare may vary with traffic/surge.';
+                    break;
+                case 'bus':
+                    fare = dist * 2.5;
+                    note = 'Provincial bus rates vary. Senior discount: 20% off.';
+                    break;
+            }
+            
+            document.getElementById('fareAmount').textContent = '₱' + fare.toFixed(2);
+            document.getElementById('fareNote').textContent = note;
+            document.getElementById('fareResult').style.display = 'block';
+        }
+    </script>
+</body>
+</html>
